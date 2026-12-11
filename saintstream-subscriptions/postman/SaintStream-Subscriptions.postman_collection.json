@@ -1,0 +1,277 @@
+{
+  "info": {
+    "name": "SaintStream Subscriptions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login (leyla) - token saxlanır",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"leyla@test.com\", \"password\": \"password123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('token', pm.response.json().data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Plans monthly - 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/subscriptions/plans",
+        "header": []
+      }
+    },
+    {
+      "name": "03 Plans yearly - 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/subscriptions/plans?billing=yearly",
+        "header": []
+      }
+    },
+    {
+      "name": "04 Profile, abunəliksiz - subscription null",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/profile",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "05 My, abunəliksiz - 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/subscriptions/my",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "06 Subscribe, token yoxdur - 401",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/subscriptions/subscribe",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"planId\": 2, \"billingCycle\": \"monthly\", \"isTrial\": false}"
+        }
+      }
+    },
+    {
+      "name": "07 Subscribe, planId yoxdur - 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/subscriptions/subscribe",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"billingCycle\": \"monthly\"}"
+        }
+      }
+    },
+    {
+      "name": "08 Subscribe, yanlış billingCycle - 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/subscriptions/subscribe",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"planId\": 2, \"billingCycle\": \"weekly\"}"
+        }
+      }
+    },
+    {
+      "name": "09 Subscribe, yanlış planId - 404",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/subscriptions/subscribe",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"planId\": 99, \"billingCycle\": \"monthly\"}"
+        }
+      }
+    },
+    {
+      "name": "10 Subscribe - 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/subscriptions/subscribe",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"planId\": 2, \"billingCycle\": \"monthly\", \"isTrial\": false}"
+        }
+      }
+    },
+    {
+      "name": "11 Subscribe təkrar - 409",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/subscriptions/subscribe",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"planId\": 3, \"billingCycle\": \"yearly\", \"isTrial\": false}"
+        }
+      }
+    },
+    {
+      "name": "12 My - 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/subscriptions/my",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "13 Profile - 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/profile",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "14 Cancel - 200",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/subscriptions/cancel",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "15 My, ləğvdən sonra - 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/subscriptions/my",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "16 My, token yoxdur - 401",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/subscriptions/my",
+        "header": []
+      }
+    },
+    {
+      "name": "17 Profile, token yoxdur - 401",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/profile",
+        "header": []
+      }
+    }
+  ]
+}
